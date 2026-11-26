@@ -219,6 +219,15 @@
     }
   }
 
+  function clearOrders() {
+    try {
+      localStorage.removeItem(ORDERS_KEY);
+      return true;
+    } catch (err) {
+      return false;
+    }
+  }
+
   function statusLabel(statusId) {
     var status = ORDER_STATUSES.find(function (s) { return s.id === statusId; });
     return status ? status.label : '';
@@ -234,6 +243,7 @@
     getOrderById: getOrderById,
     createOrder: createOrder,
     saveOrder: saveOrder,
+    clearOrders: clearOrders,
     normalizeOrder: normalizeOrder,
     generateOrderNumber: generateOrderNumber,
     calculateTotals: calculateTotals,

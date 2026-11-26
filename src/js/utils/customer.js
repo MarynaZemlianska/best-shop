@@ -39,8 +39,10 @@
   function clearCustomer() {
     try {
       localStorage.removeItem(CUSTOMER_KEY);
+      return true;
     } catch (err) {
       // Storage blocked: nothing was saved anyway.
+      return false;
     }
   }
 

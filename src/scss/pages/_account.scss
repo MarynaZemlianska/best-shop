@@ -303,3 +303,30 @@
     padding: var(--space-4);
   }
 }
+
+/* Profile card: avatar, details and sign out */
+.profile-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.profile-card__body {
+  flex: 1 1 160px;
+  min-width: 0;
+}
+
+.profile-card__signout {
+  flex-shrink: 0;
+}
+
+.page-head h1:focus {
+  outline: none;
+}
+
+@media (max-width: 600px) {
+  .profile-card__signout {
+    width: 100%;
+  }
+}

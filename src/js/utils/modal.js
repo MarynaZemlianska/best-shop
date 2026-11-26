@@ -99,7 +99,9 @@
     if (typeof options.onClose === 'function') options.onClose();
   }
 
-  function confirmDialog(message, onConfirm) {
+  // options.confirmLabel names the action ("Sign out"); defaults to "Confirm".
+  function confirmDialog(message, onConfirm, options) {
+    options = options || {};
     var modal = document.getElementById('bsConfirmModal');
     if (!modal) {
       modal = document.createElement('div');
@@ -139,6 +141,7 @@
     modal.querySelector('.confirm-message').textContent = message;
     var confirmBtn = modal.querySelector('[data-action="confirm"]');
     var cancelBtn = modal.querySelector('[data-action="cancel"]');
+    confirmBtn.textContent = options.confirmLabel || 'Confirm';
 
     function cleanup() {
       confirmBtn.removeEventListener('click', onConfirmClick);

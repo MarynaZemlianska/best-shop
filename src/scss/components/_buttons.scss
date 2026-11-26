@@ -129,3 +129,38 @@
     min-height: 44px;
   }
 }
+
+// Customer initials (header account menu, account page profile card).
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  color: var(--color-text-inverse);
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  user-select: none;
+
+  img {
+    width: 18px;
+    height: 18px;
+    filter: invert(1);
+  }
+}
+
+.avatar--sm {
+  width: 34px;
+  height: 34px;
+  font-size: 0.8125rem;
+}
+
+.avatar--empty {
+  background: var(--color-surface-alt);
+  color: var(--color-text-muted);
+}

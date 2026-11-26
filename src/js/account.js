@@ -4,18 +4,22 @@
  */
 (function () {
   var ordersApi = window.BestShop.orders;
-  var customerApi = window.BestShop.customer;
   var viewApi = window.BestShop.orderView;
   var formatApi = window.BestShop.format;
   var el = viewApi.el;
 
   function renderOverview(orders) {
-    var saved = customerApi.getCustomer();
-    var source = saved && (saved.firstName || saved.email) ? saved : orders[0] && orders[0].customer;
-    var name = source ? [source.firstName, source.lastName].filter(Boolean).join(' ') : '';
+    var profile = window.BestShop.session.getProfile();
+    var avatar = document.getElementById('accountAvatar');
 
-    document.getElementById('accountName').textContent = name || 'Guest';
-    document.getElementById('accountEmail').textContent = (source && source.email) || 'No saved details yet';
+    document.getElementById('accountName').textContent = (profile && profile.name) || 'Guest';
+    document.getElementById('accountEmail').textContent = profile
+      ? profile.email
+      : 'Your details appear here after your first order.';
+    avatar.textContent = (profile && profile.initials) || '?';
+    avatar.classList.toggle('avatar--empty', !profile);
+    document.getElementById('signOutBtn').hidden = !profile;
+
     document.getElementById('accountOrderCount').textContent = String(orders.length);
     document.getElementById('accountLastOrder').textContent = orders.length
       ? 'Last order on ' + formatApi.date(orders[0].createdAt)
@@ -55,16 +59,23 @@
     return li;
   }
 
-  document.addEventListener('DOMContentLoaded', function () {
+  function render() {
     var orders = ordersApi.getOrders();
     renderOverview(orders);
 
     var list = document.getElementById('ordersList');
     list.innerHTML = '';
-    if (!orders.length) {
-      document.getElementById('ordersEmpty').hidden = false;
-      return;
-    }
     orders.forEach(function (order) { list.appendChild(orderRow(order)); });
+    document.getElementById('ordersEmpty').hidden = orders.length > 0;
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    render();
+    document.getElementById('signOutBtn').addEventListener('click', window.BestShop.session.confirmSignOut);
+  });
+
+  document.addEventListener('bestshop:signedout', function () {
+    render();
+    document.querySelector('.page-head h1').focus();
   });
 })();

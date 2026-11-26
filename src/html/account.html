@@ -78,16 +78,23 @@
         <span aria-current="page">My account</span>
       </nav>
       <div class="page-head">
-        <h1>My account</h1>
+        <h1 tabindex="-1">My account</h1>
         <p class="demo-notice">Guest account — orders are saved in this browser only (demo).</p>
       </div>
 
       <section class="account-overview" aria-labelledby="overviewTitle">
         <h2 class="visually-hidden" id="overviewTitle">Overview</h2>
-        <div class="overview-card">
-          <p class="overview-card__label">Customer</p>
-          <p class="overview-card__value" id="accountName">Guest</p>
-          <p class="overview-card__meta" id="accountEmail">No saved details yet</p>
+        <div class="overview-card profile-card">
+          <span class="avatar" id="accountAvatar" aria-hidden="true"></span>
+          <div class="profile-card__body">
+            <p class="overview-card__label">Customer</p>
+            <p class="overview-card__value" id="accountName">Guest</p>
+            <p class="overview-card__meta" id="accountEmail">No saved details yet</p>
+          </div>
+          <button type="button" class="btn btn--secondary btn--sm profile-card__signout" id="signOutBtn" hidden>
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>
+            Sign out
+          </button>
         </div>
         <div class="overview-card">
           <p class="overview-card__label">Orders</p>
@@ -199,6 +206,8 @@
   <script src="../js/utils/customer.js" defer></script>
   <script src="../js/utils/order-view.js" defer></script>
   <script src="../js/utils/modal.js" defer></script>
+  <script src="../js/utils/toast.js" defer></script>
+  <script src="../js/utils/account-menu.js" defer></script>
   <script src="../js/main.js" defer></script>
   <script src="../js/account.js" defer></script>
 </body>
