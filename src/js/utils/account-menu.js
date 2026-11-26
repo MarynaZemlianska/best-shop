@@ -1,8 +1,9 @@
 /**
  * Guest "session" (demo) and the header account menu.
  *
- * There is no real login: the customer counts as signed in while this browser
- * holds saved checkout details or local orders. When signed in, the header
+ * There is no server-side login: the customer counts as signed in while this
+ * browser holds saved customer details (from the passwordless sign-in form on
+ * the account page or "remember my details" at checkout) or local orders. When signed in, the header
  * account icon turns into the customer's initials and opens a menu with
  * "My account", "My orders" and "Sign out"; otherwise it stays a plain link.
  *
@@ -35,6 +36,18 @@
       initials: initials.slice(0, 2),
       orderCount: orders.length,
     };
+  }
+
+  function signIn(details) {
+    var customerApi = window.BestShop.customer;
+    var merged = Object.assign({}, customerApi.getCustomer() || {}, {
+      firstName: details.firstName,
+      lastName: details.lastName,
+      email: details.email,
+    });
+    var saved = customerApi.saveCustomer(merged);
+    if (saved) document.dispatchEvent(new CustomEvent('bestshop:signedin'));
+    return saved;
   }
 
   function signOut() {
@@ -171,6 +184,8 @@
     renderHeader();
   });
 
+  document.addEventListener('bestshop:signedin', renderHeader);
+
   document.addEventListener('bestshop:signedout', function () {
     renderHeader();
     // The menu toggle that had focus is gone: keep focus on the account link.
@@ -180,6 +195,7 @@
   window.BestShop = window.BestShop || {};
   window.BestShop.session = {
     getProfile: getProfile,
+    signIn: signIn,
     signOut: signOut,
     confirmSignOut: confirmSignOut,
   };

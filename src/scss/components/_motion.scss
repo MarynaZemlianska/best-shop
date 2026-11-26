@@ -1,0 +1,112 @@
+@use "sass:map";
+
+$motion-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+$motion-stagger-step: 80ms;
+$motion-stagger-max: 8;
+
+@keyframes motion-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+
+@keyframes motion-word-in {
+  from {
+    opacity: 0;
+    filter: blur(12px);
+    transform: translateY(0.45em);
+  }
+}
+
+@keyframes motion-shine {
+  0%,
+  60% {
+    transform: translateX(-120%) skewX(-20deg);
+  }
+
+  100% {
+    transform: translateX(220%) skewX(-20deg);
+  }
+}
+
+.is-split {
+  animation: none !important;
+}
+
+.split-word {
+  display: inline-block;
+  animation: motion-word-in 0.9s $motion-ease-out backwards;
+  animation-delay: calc(var(--i, 0) * 80ms + 120ms);
+}
+
+.reveal:not(.in-view) [data-stagger] > * {
+  opacity: 0;
+}
+
+.in-view [data-stagger] > * {
+  animation: motion-fade-up 0.6s $motion-ease-out backwards;
+}
+
+@for $i from 2 through $motion-stagger-max {
+  .in-view [data-stagger] > :nth-child(#{$i}) {
+    animation-delay: ($i - 1) * $motion-stagger-step;
+  }
+}
+
+.btn--shine {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    width: 40%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+    transform: translateX(-120%) skewX(-20deg);
+    animation: motion-shine 4.5s ease-in-out 2s infinite;
+    pointer-events: none;
+  }
+}
+
+[data-magnetic] {
+  transition: background-color var(--transition), border-color var(--transition),
+    color var(--transition), transform var(--transition), translate 0.4s $motion-ease-out;
+}
+
+[data-glow] {
+  position: relative;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    padding: 1px;
+    border-radius: inherit;
+    background: radial-gradient(260px circle at var(--glow-x, 50%) var(--glow-y, 50%), rgba(map.get($colors, "primary"), 0.75), transparent 70%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    pointer-events: none;
+  }
+
+  &:hover::before {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .split-word,
+  [data-stagger] > * {
+    animation: none !important;
+    opacity: 1 !important;
+  }
+
+  .btn--shine::after {
+    display: none;
+  }
+}

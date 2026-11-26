@@ -47,7 +47,7 @@
       ['Size', product.size],
       ['Rating', product.rating + ' / 5'],
       ['Popularity', product.popularity + '%'],
-      ['Availability', product.salesStatus ? 'On sale' : 'Regular price'],
+      ['Offer', product.salesStatus ? 'On sale' : 'Regular price'],
     ];
     table.innerHTML = '';
     rows.forEach(function (row) {
@@ -62,7 +62,7 @@
   }
 
   function renderProduct(product) {
-    document.title = 'Best Shop - ' + product.name;
+    document.title = product.name + ' — Best Shop';
     document.getElementById('breadcrumbCurrent').textContent = product.name;
 
     var mainImage = document.getElementById('mainImage');
@@ -77,8 +77,14 @@
     var ratingEl = document.getElementById('productRating');
     ratingEl.innerHTML = '';
     ratingEl.appendChild(renderApi.createRating(product.rating));
-    document.getElementById('productPrice').textContent = '$' + product.price +
-      (product.salesStatus ? ' · Sale' : '');
+    var priceEl = document.getElementById('productPrice');
+    priceEl.textContent = '$' + product.price;
+    if (product.salesStatus) {
+      var badge = document.createElement('span');
+      badge.className = 'price__badge';
+      badge.textContent = 'Sale';
+      priceEl.appendChild(badge);
+    }
     document.getElementById('productDescription').textContent = product.description;
     document.getElementById('tabDescriptionText').textContent = product.description;
 
@@ -161,7 +167,7 @@
     var countText = document.getElementById('reviewCountText');
     var countLabel = reviews.length + (reviews.length === 1 ? ' review' : ' reviews');
     title.textContent = countLabel + ' for ' + productName;
-    if (countText) countText.textContent = '(' + countLabel + ')';
+    if (countText) countText.textContent = reviews.length ? '(' + countLabel + ')' : '';
 
     list.innerHTML = '';
     if (!reviews.length) {

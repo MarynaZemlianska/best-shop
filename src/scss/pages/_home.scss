@@ -347,25 +347,6 @@ $grid-children: ".category-grid, .product-grid, .offers-grid, .testimonials, .ho
   }
 }
 
-@keyframes home-word-in {
-  from {
-    opacity: 0;
-    filter: blur(12px);
-    transform: translateY(0.45em);
-  }
-}
-
-@keyframes home-shine {
-  0%,
-  60% {
-    transform: translateX(-120%) skewX(-20deg);
-  }
-
-  100% {
-    transform: translateX(220%) skewX(-20deg);
-  }
-}
-
 @keyframes home-progress {
   to {
     transform: scaleX(1);
@@ -460,17 +441,6 @@ $grid-children: ".category-grid, .product-grid, .offers-grid, .testimonials, .ho
     transition: transform 0.8s ease;
     animation: home-img-settle 1.6s $ease-out-expo 0.15s backwards;
   }
-}
-
-// Word-by-word blur-in once home-motion.js has split the heading.
-.hero-copy h1.is-split {
-  animation: none;
-}
-
-.hero-word {
-  display: inline-block;
-  animation: home-word-in 0.9s $ease-out-expo backwards;
-  animation-delay: calc(var(--i, 0) * 80ms + 120ms);
 }
 
 @media (hover: hover) {
@@ -783,55 +753,6 @@ $grid-children: ".category-grid, .product-grid, .offers-grid, .testimonials, .ho
       animation-timeline: view();
       animation-range: exit 0% exit 100%;
     }
-  }
-}
-
-/* Primary CTA: periodic light sweep. */
-.btn--shine {
-  position: relative;
-  overflow: hidden;
-  isolation: isolate;
-
-  &::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    width: 40%;
-    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
-    transform: translateX(-120%) skewX(-20deg);
-    animation: home-shine 4.5s ease-in-out 2s infinite;
-    pointer-events: none;
-  }
-}
-
-// Magnetic buttons move via `translate` (set inline by home-motion.js), so
-// the base button `transform` (pressed state) keeps working.
-[data-magnetic] {
-  transition: background-color var(--transition), border-color var(--transition),
-    color var(--transition), transform var(--transition), translate 0.4s $ease-out-expo;
-}
-
-/* Glowing border that follows the cursor (position set by home-motion.js). */
-[data-glow] {
-  position: relative;
-
-  &::before {
-    content: "";
-    position: absolute;
-    inset: -1px;
-    padding: 1px;
-    border-radius: inherit;
-    background: radial-gradient(260px circle at var(--glow-x, 50%) var(--glow-y, 50%), rgba(map.get($colors, "primary"), 0.75), transparent 70%);
-    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
-    opacity: 0;
-    transition: opacity 0.3s ease;
-    pointer-events: none;
-  }
-
-  &:hover::before {
-    opacity: 1;
   }
 }
 
@@ -1235,7 +1156,6 @@ $grid-children: ".category-grid, .product-grid, .offers-grid, .testimonials, .ho
   .hero-copy > *,
   .hero-media,
   .hero-media img,
-  .hero-word,
   .hero-chip,
   .hero-blob,
   .hero-route__line,
@@ -1249,8 +1169,7 @@ $grid-children: ".category-grid, .product-grid, .offers-grid, .testimonials, .ho
   }
 
   .hero-route__plane,
-  .scroll-progress,
-  .btn--shine::after {
+  .scroll-progress {
     display: none;
   }
 

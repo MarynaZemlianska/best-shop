@@ -4,8 +4,9 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Best Shop - Cart</title>
+  <title>Shopping Cart — Best Shop</title>
   <meta name="description" content="Review your Best Shop cart, update quantities and check out.">
+  <meta name="robots" content="noindex">
   <link rel="icon" type="image/svg+xml" href="../assets/images/favicon.svg">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -69,39 +70,97 @@
     </div>
   </header>
 
-  <section class="hero-slider-cart">
-    <div class="hero-slide active">
-      <img src="../assets/images/cart-slide.png" alt="">
-      <div class="hero-content">
-        <h1>My Cart</h1>
+  <main class="cart-page">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="../../index.html">Home</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">Cart</span>
+      </nav>
+
+      <div class="cart-head">
+        <h1>Shopping cart <span class="cart-head__count" id="cartHeadCount"></span></h1>
+        <ol class="checkout-steps" aria-label="Checkout progress">
+          <li class="is-current" aria-current="step"><span aria-hidden="true">1</span>Cart</li>
+          <li><span aria-hidden="true">2</span>Checkout</li>
+          <li><span aria-hidden="true">3</span>Confirmation</li>
+        </ol>
       </div>
-    </div>
-  </section>
 
-  <main class="cart-page container">
-    <div class="cart-section">
-      <div class="cart-items-container" id="cartItemsContainer"></div>
+      <div class="cart-layout">
+        <div class="cart-main">
+          <div class="cart-perk" id="cartPerk" hidden>
+            <div class="cart-perk__text">
+              <svg class="cart-perk__icon" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>
+              <p id="cartPerkMessage" aria-live="polite"></p>
+            </div>
+            <div class="cart-perk__bar" role="progressbar" aria-labelledby="cartPerkMessage" aria-valuemin="0" aria-valuemax="100" id="cartPerkBar"><span></span></div>
+          </div>
 
-      <div class="cart-empty" id="cartEmpty" hidden>
-        <p>Your cart is empty. Use the catalog to add new items.</p>
-        <a href="catalog.html" class="btn">Browse Catalog</a>
-      </div>
+          <ul class="cart-list" id="cartItemsContainer" aria-label="Items in your cart"></ul>
+          <p class="cart-status" id="cartStatus" role="status" hidden></p>
 
-      <div class="cart-bottom" id="cartBottom">
-        <div class="cart-buttons">
-          <a href="catalog.html" class="btn-cart">Continue Shopping</a>
-          <button type="button" class="btn-cart clear-cart" id="clearCartBtn">Clear Shopping Cart</button>
+          <div class="cart-empty" id="cartEmpty" hidden>
+            <svg class="cart-empty__art" aria-hidden="true" viewBox="0 0 160 170" focusable="false">
+              <ellipse class="cart-empty__shadow" cx="80" cy="160" rx="46" ry="6"/>
+              <g class="cart-empty__case">
+                <rect class="case-handle" x="62" y="6" width="36" height="36" rx="6"/>
+                <rect class="case-body" x="30" y="30" width="100" height="116" rx="16"/>
+                <path class="case-ribs" d="M56 46v84M80 46v84M104 46v84"/>
+                <circle class="case-wheel" cx="48" cy="152" r="7"/>
+                <circle class="case-wheel" cx="112" cy="152" r="7"/>
+              </g>
+            </svg>
+            <h2>Your cart is empty</h2>
+            <p>Looks like you haven't packed anything yet. Find a suitcase for your next trip.</p>
+            <a href="catalog.html" class="btn btn--shine">Browse catalog</a>
+          </div>
+
+          <div class="cart-actions" id="cartActions" hidden>
+            <a href="catalog.html" class="cart-actions__link">
+              <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
+              Continue shopping
+            </a>
+            <button type="button" class="cart-actions__clear" id="clearCartBtn">Clear cart</button>
+          </div>
         </div>
-        <aside class="cart-summary">
-          <ul>
-            <li><span>Sub Total</span><span class="subtotal" id="cartSubtotal">$0</span></li>
-            <li id="cartDiscountRow" hidden><span>Discount (10%)</span><span id="cartDiscount">-$0</span></li>
-            <li><span>Delivery</span><span>Calculated at checkout</span></li>
-            <li class="total"><span>Total</span><span class="total-amount" id="cartTotal">$0</span></li>
+
+        <aside class="cart-summary" id="cartBottom" aria-labelledby="summaryTitle" data-glow hidden>
+          <h2 id="summaryTitle">Order summary</h2>
+          <dl class="cart-summary__rows">
+            <div><dt>Subtotal</dt><dd id="cartSubtotal">$0</dd></div>
+            <div class="cart-summary__discount" id="cartDiscountRow" hidden><dt>Discount (10%)</dt><dd id="cartDiscount">-$0</dd></div>
+            <div><dt>Delivery</dt><dd class="cart-summary__free">Free standard</dd></div>
+            <div class="cart-summary__total"><dt>Total</dt><dd id="cartTotal">$0</dd></div>
+          </dl>
+          <p class="cart-summary__hint">Express delivery can be chosen at checkout.</p>
+          <a class="btn btn--block btn--shine checkout" id="checkoutBtn" href="checkout.html">
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+            Proceed to checkout
+          </a>
+          <ul class="cart-trust">
+            <li><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg>Secure checkout</li>
+            <li><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>30-day easy returns</li>
+            <li><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>Card or pay on delivery</li>
           </ul>
-          <a class="btn checkout" id="checkoutBtn" href="checkout.html">Proceed to checkout</a>
         </aside>
       </div>
+
+      <section class="cart-recs" id="cartRecs" aria-labelledby="cartRecsTitle" hidden>
+        <div class="section-head">
+          <h2 id="cartRecsTitle">You might also like</h2>
+          <a class="section-link" href="catalog.html?sort=popularity">View all <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        </div>
+        <div class="product-grid" id="cartRecsGrid"></div>
+      </section>
+    </div>
+
+    <div class="cart-sticky" id="cartSticky" hidden>
+      <div class="cart-sticky__total">
+        <span>Total</span>
+        <strong id="cartStickyTotal">$0</strong>
+      </div>
+      <a class="btn" href="checkout.html">Checkout</a>
     </div>
   </main>
 
@@ -165,10 +224,10 @@
           <h3 class="footer-heading">Contact Us</h3>
           <p>Have a question about an order or a product? Reach out any time.</p>
           <ul class="footer-contact-list">
-          <li><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.787 24c-.1 0-.193 0-.29-.013h-.017a23.03 23.03 0 0 1-9.978-3.542 22.7 22.7 0 0 1-6.938-6.924A22.928 22.928 0 0 1 .013 3.512v-.016A3.21 3.21 0 0 1 3.208 0H6.55a3.226 3.226 0 0 1 3.18 2.759v.009c.13.985.372 1.952.72 2.883a3.213 3.213 0 0 1-.724 3.383l-.852.85a16.69 16.69 0 0 0 5.222 5.21l.854-.852a3.215 3.215 0 0 1 3.388-.721c.932.347 1.901.588 2.888.718h.009a3.21 3.21 0 0 1 2.763 3.243v3.3A3.211 3.211 0 0 1 20.787 24Zm-.1-2A1.21 1.21 0 0 0 22 20.791V17.446a1.21 1.21 0 0 0-1.038-1.225 15.246 15.246 0 0 1-3.322-.826 1.215 1.215 0 0 0-1.281.27l-1.4 1.4a1 1 0 0 1-1.2.162 18.689 18.689 0 0 1-7.012-7 1 1 0 0 1 .162-1.2l1.4-1.4a1.208 1.208 0 0 0 .27-1.271 15.178 15.178 0 0 1-.83-3.318A1.216 1.216 0 0 0 6.55 2H3.209a1.21 1.21 0 0 0-1.206 1.31 20.919 20.919 0 0 0 3.239 9.124v.007a20.683 20.683 0 0 0 6.329 6.316h.008A21.022 21.022 0 0 0 20.687 22Z"/></svg><span>Phone: (+63) 236 6322</span></li>
-          <li><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 27 27" aria-hidden="true"><path fill="currentColor" d="M3.894 22.985A13.5 13.5 0 0 1 22.985 3.894 13.5 13.5 0 0 1 3.894 22.985ZM5.308 5.31A11.5 11.5 0 1 0 21.571 21.57a11.498 11.498 0 0 0-3.69-18.825A11.5 11.5 0 0 0 5.308 5.31ZM17.617 16.75l-4.625-2.31a.999.999 0 0 1-.553-.9V6.607a1 1 0 0 1 2 0v6.318l4.073 2.037a1 1 0 1 1-.895 1.788Z"/></svg><span>Mon–Fri: 10am–6pm<br> Sat–Sun: 10am–6pm</span></li>
-          <li><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 18" aria-hidden="true"><path fill="currentColor" d="M3.2 18.002a3.1 3.1 0 0 1-3.2-2.98V2.98A3.1 3.1 0 0 1 3.2 0h17.6a3.1 3.1 0 0 1 3.2 2.98v12.04a3.1 3.1 0 0 1-3.2 2.98H3.2ZM2 15.022a1.142 1.142 0 0 0 1.2 1.034h17.6a1.142 1.142 0 0 0 1.2-1.034V6.83l-9.394 6.966a1.024 1.024 0 0 1-1.212 0L2 6.83v8.19Zm10-3.22 10-7.418v-1.4a1.142 1.142 0 0 0-1.2-1.033H3.2A1.142 1.142 0 0 0 2 2.98v1.4l10 7.42Z"/></svg><span>public@news.com</span></li>
-          <li><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 20 24" aria-hidden="true"><path fill="currentColor" d="M9.445 23.831a30.392 30.392 0 0 1-4.671-4.019 21.113 21.113 0 0 1-3.246-4.351A11.423 11.423 0 0 1 0 10a10 10 0 0 1 20 0 11.42 11.42 0 0 1-1.528 5.463 21.11 21.11 0 0 1-3.246 4.351 30.403 30.403 0 0 1-4.671 4.019 1 1 0 0 1-1.11 0v-.002ZM2 10c0 5.414 6.1 10.364 8 11.771 1.9-1.406 8-6.356 8-11.771a8 8 0 0 0-16 0Zm4 0a4 4 0 1 1 4 4 4.007 4.007 0 0 1-4-4Zm2 0a2 2 0 1 0 4 0 2 2 0 0 0-4 0Z"/></svg><span>639 Jade Valley, <br>Washington DC</span></li>
+          <li><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.787 24c-.1 0-.193 0-.29-.013h-.017a23.03 23.03 0 0 1-9.978-3.542 22.7 22.7 0 0 1-6.938-6.924A22.928 22.928 0 0 1 .013 3.512v-.016A3.21 3.21 0 0 1 3.208 0H6.55a3.226 3.226 0 0 1 3.18 2.759v.009c.13.985.372 1.952.72 2.883a3.213 3.213 0 0 1-.724 3.383l-.852.85a16.69 16.69 0 0 0 5.222 5.21l.854-.852a3.215 3.215 0 0 1 3.388-.721c.932.347 1.901.588 2.888.718h.009a3.21 3.21 0 0 1 2.763 3.243v3.3A3.211 3.211 0 0 1 20.787 24Zm-.1-2A1.21 1.21 0 0 0 22 20.791V17.446a1.21 1.21 0 0 0-1.038-1.225 15.246 15.246 0 0 1-3.322-.826 1.215 1.215 0 0 0-1.281.27l-1.4 1.4a1 1 0 0 1-1.2.162 18.689 18.689 0 0 1-7.012-7 1 1 0 0 1 .162-1.2l1.4-1.4a1.208 1.208 0 0 0 .27-1.271 15.178 15.178 0 0 1-.83-3.318A1.216 1.216 0 0 0 6.55 2H3.209a1.21 1.21 0 0 0-1.206 1.31 20.919 20.919 0 0 0 3.239 9.124v.007a20.683 20.683 0 0 0 6.329 6.316h.008A21.022 21.022 0 0 0 20.687 22Z"/></svg><span>Phone: (268) 142-8413</span></li>
+          <li><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 27 27" aria-hidden="true"><path fill="currentColor" d="M3.894 22.985A13.5 13.5 0 0 1 22.985 3.894 13.5 13.5 0 0 1 3.894 22.985ZM5.308 5.31A11.5 11.5 0 1 0 21.571 21.57a11.498 11.498 0 0 0-3.69-18.825A11.5 11.5 0 0 0 5.308 5.31ZM17.617 16.75l-4.625-2.31a.999.999 0 0 1-.553-.9V6.607a1 1 0 0 1 2 0v6.318l4.073 2.037a1 1 0 1 1-.895 1.788Z"/></svg><span>Mon–Fri: 9am–6pm<br> Sat–Sun: 10:30am–6pm</span></li>
+          <li><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 18" aria-hidden="true"><path fill="currentColor" d="M3.2 18.002a3.1 3.1 0 0 1-3.2-2.98V2.98A3.1 3.1 0 0 1 3.2 0h17.6a3.1 3.1 0 0 1 3.2 2.98v12.04a3.1 3.1 0 0 1-3.2 2.98H3.2ZM2 15.022a1.142 1.142 0 0 0 1.2 1.034h17.6a1.142 1.142 0 0 0 1.2-1.034V6.83l-9.394 6.966a1.024 1.024 0 0 1-1.212 0L2 6.83v8.19Zm10-3.22 10-7.418v-1.4a1.142 1.142 0 0 0-1.2-1.033H3.2A1.142 1.142 0 0 0 2 2.98v1.4l10 7.42Z"/></svg><span>info@bestshop.com</span></li>
+          <li><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 20 24" aria-hidden="true"><path fill="currentColor" d="M9.445 23.831a30.392 30.392 0 0 1-4.671-4.019 21.113 21.113 0 0 1-3.246-4.351A11.423 11.423 0 0 1 0 10a10 10 0 0 1 20 0 11.42 11.42 0 0 1-1.528 5.463 21.11 21.11 0 0 1-3.246 4.351 30.403 30.403 0 0 1-4.671 4.019 1 1 0 0 1-1.11 0v-.002ZM2 10c0 5.414 6.1 10.364 8 11.771 1.9-1.406 8-6.356 8-11.771a8 8 0 0 0-16 0Zm4 0a4 4 0 1 1 4 4 4.007 4.007 0 0 1-4-4Zm2 0a2 2 0 1 0 4 0 2 2 0 0 0-4 0Z"/></svg><span>1234 NW Bobcat Lane, <br>St. Robert, MO</span></li>
           </ul>
         </div>
 
@@ -199,6 +258,7 @@
   <script src="../js/utils/toast.js" defer></script>
   <script src="../js/utils/account-menu.js" defer></script>
   <script src="../js/main.js" defer></script>
+  <script src="../js/utils/motion.js" defer></script>
   <script src="../js/cart.js" defer></script>
 </body>
 </html>
