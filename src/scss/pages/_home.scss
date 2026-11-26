@@ -1,3 +1,5 @@
+@use "sass:map";
+
 /* Hero */
 .hero {
   background: var(--color-surface-alt);
@@ -100,7 +102,6 @@
   border-radius: var(--radius-md);
   overflow: hidden;
   color: var(--color-text);
-  transition: box-shadow 0.25s ease, border-color 0.25s ease;
 
   &:hover {
     border-color: transparent;
@@ -302,5 +303,985 @@
 
   .section-head h2 {
     font-size: 1.375rem;
+  }
+}
+
+/* Motion
+   Hero: one-off entrance on load plus an ambient "travel" scene (soft blobs,
+   dashed flight route with a plane, floating trust chips). Grids: cards fade
+   up one after another when their section scrolls into view (.reveal/.in-view
+   come from main.js). Cards rendered later from data.json animate on insertion,
+   because `animation` — unlike `transition` — runs for newly added elements.
+   Pointer-driven values (--px/--py, --tilt-*, --glare-*, --spot-*) are set by
+   home-motion.js; without JS everything falls back to a static layout. */
+$stagger-step: 70ms;
+$stagger-max: 8;
+$ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+$grid-children: ".category-grid, .product-grid, .offers-grid, .testimonials, .home-stats";
+
+@keyframes home-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes home-media-in {
+  from {
+    clip-path: inset(100% 0 0 0 round var(--radius-md));
+  }
+
+  to {
+    clip-path: inset(0 0 0 0 round var(--radius-md));
+  }
+}
+
+@keyframes home-img-settle {
+  from {
+    scale: 1.18;
+  }
+}
+
+@keyframes home-word-in {
+  from {
+    opacity: 0;
+    filter: blur(12px);
+    transform: translateY(0.45em);
+  }
+}
+
+@keyframes home-shine {
+  0%,
+  60% {
+    transform: translateX(-120%) skewX(-20deg);
+  }
+
+  100% {
+    transform: translateX(220%) skewX(-20deg);
+  }
+}
+
+@keyframes home-progress {
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes home-kinetic-left {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(-25%);
+  }
+}
+
+@keyframes home-kinetic-right {
+  from {
+    transform: translateX(-25%);
+  }
+
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes home-copy-out {
+  to {
+    opacity: 0;
+    translate: 0 -80px;
+  }
+}
+
+@keyframes home-visual-out {
+  to {
+    scale: 0.9;
+  }
+}
+
+@keyframes home-chip-in {
+  from {
+    opacity: 0;
+    scale: 0.8;
+  }
+}
+
+@keyframes home-float {
+  to {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes home-drift {
+  to {
+    transform: translate(40px, 30px) scale(1.08);
+  }
+}
+
+@keyframes home-route-march {
+  to {
+    stroke-dashoffset: -160; // multiple of the 16-unit dash period → seamless loop
+  }
+}
+
+@keyframes home-highlight-draw {
+  to {
+    background-size: 100% 0.3em;
+  }
+}
+
+@keyframes home-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* Hero entrance */
+.hero-copy > * {
+  animation: home-fade-up 0.6s $ease-out-expo both;
+}
+
+@for $i from 1 through 4 {
+  .hero-copy > :nth-child(#{$i}) {
+    animation-delay: ($i - 1) * 90ms;
+  }
+}
+
+.hero-media {
+  animation: home-media-in 1.1s $ease-out-expo 0.15s both;
+
+  img {
+    transition: transform 0.8s ease;
+    animation: home-img-settle 1.6s $ease-out-expo 0.15s backwards;
+  }
+}
+
+// Word-by-word blur-in once home-motion.js has split the heading.
+.hero-copy h1.is-split {
+  animation: none;
+}
+
+.hero-word {
+  display: inline-block;
+  animation: home-word-in 0.9s $ease-out-expo backwards;
+  animation-delay: calc(var(--i, 0) * 80ms + 120ms);
+}
+
+@media (hover: hover) {
+  .hero-media:hover img {
+    transform: scale(1.03);
+  }
+}
+
+// Marker stroke drawn under the key phrase once the heading has landed.
+.hero-highlight {
+  background: linear-gradient(rgba(map.get($colors, "primary"), 0.2), rgba(map.get($colors, "primary"), 0.2)) no-repeat 0 88% / 0 0.3em;
+  animation: home-highlight-draw 0.9s $ease-out-expo 1.1s forwards;
+}
+
+/* Hero ambient scene */
+.hero {
+  position: relative;
+  isolation: isolate;
+}
+
+.hero-grid {
+  position: relative;
+  z-index: 1;
+}
+
+.hero-scene {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.hero-blob {
+  position: absolute;
+  border-radius: 50%;
+  translate: calc(var(--px, 0) * 40px) calc(var(--py, 0) * 40px);
+  transition: translate 0.6s ease-out;
+  animation: home-drift 16s ease-in-out infinite alternate;
+}
+
+.hero-blob--one {
+  top: -180px;
+  left: -140px;
+  width: 560px;
+  height: 560px;
+  background: radial-gradient(circle, rgba(map.get($colors, "primary"), 0.12), transparent 65%);
+}
+
+.hero-blob--two {
+  right: 18%;
+  bottom: -220px;
+  width: 480px;
+  height: 480px;
+  background: radial-gradient(circle, rgba(map.get($colors, "accent"), 0.08), transparent 65%);
+  animation-duration: 20s;
+  animation-direction: alternate-reverse;
+}
+
+.hero-route {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.hero-route__line {
+  fill: none;
+  stroke: var(--color-border-strong);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 10;
+  stroke-linecap: round;
+  opacity: 0.45;
+  vector-effect: non-scaling-stroke;
+  animation: home-route-march 6s linear infinite;
+}
+
+.hero-route__plane {
+  fill: var(--color-accent);
+  opacity: 0.6;
+}
+
+// Wraps the photo so it can move with the pointer and host the floating chips
+// outside .hero-media's overflow clip.
+.hero-visual {
+  position: relative;
+  translate: calc(var(--px, 0) * 12px) calc(var(--py, 0) * 12px);
+  transition: translate 0.5s ease-out;
+}
+
+.hero-chip {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-md);
+  color: var(--color-text);
+  font-size: var(--text-small);
+  font-weight: 600;
+  white-space: nowrap;
+  translate: calc(var(--px, 0) * -16px) calc(var(--py, 0) * -16px);
+  transition: translate 0.5s ease-out;
+  animation:
+    home-chip-in 0.6s $ease-out-expo 0.8s backwards,
+    home-float 3.2s ease-in-out 1.4s infinite alternate;
+
+  svg {
+    flex-shrink: 0;
+    color: var(--color-primary);
+  }
+}
+
+.hero-chip--top {
+  top: 10%;
+  left: -24px;
+}
+
+.hero-chip--bottom {
+  right: -16px;
+  bottom: 12%;
+  animation-delay: 1s, 2.2s;
+}
+
+@include respond(tablet) {
+  .hero-chip--top {
+    left: var(--space-3);
+  }
+
+  .hero-chip--bottom {
+    right: var(--space-3);
+  }
+}
+
+@include respond(small) {
+  .hero-chip {
+    padding: 6px var(--space-3);
+    font-size: var(--text-caption);
+  }
+}
+
+/* Benefits marquee: two identical lists, the track slides by exactly one. */
+.benefits-marquee {
+  overflow: hidden;
+  border-block: 1px solid var(--color-border);
+  background: var(--color-surface);
+  padding: var(--space-3) 0;
+}
+
+.benefits-marquee__track {
+  display: flex;
+  width: max-content;
+  animation: home-marquee 36s linear infinite;
+}
+
+.benefits-marquee:hover .benefits-marquee__track {
+  animation-play-state: paused;
+}
+
+.benefits-marquee__list {
+  display: flex;
+  flex-shrink: 0;
+  gap: var(--space-7);
+  margin: 0;
+  padding: 0 var(--space-7) 0 0; // trailing gap so copy 2 starts one gap after copy 1
+  list-style: none;
+
+  li {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3);
+    color: var(--color-text-secondary);
+    font-size: var(--text-small);
+    font-weight: 600;
+    white-space: nowrap;
+
+    &::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--color-primary);
+    }
+  }
+}
+
+/* Grid reveal. `backwards` (not `both`) so the finished animation releases
+   `transform` and hover lifts/tilts below can apply. */
+.home-section.reveal:not(.in-view) :is(#{$grid-children}) > * {
+  opacity: 0;
+}
+
+.home-section.in-view :is(#{$grid-children}) > * {
+  animation: home-fade-up 0.55s $ease-out-expo backwards;
+}
+
+@for $i from 2 through $stagger-max {
+  .home-section.in-view :is(#{$grid-children}) > :nth-child(#{$i}) {
+    animation-delay: ($i - 1) * $stagger-step;
+  }
+}
+
+.home-section.in-view :is(#{$grid-children}) > :nth-child(n + #{$stagger-max + 1}) {
+  animation-delay: $stagger-max * $stagger-step;
+}
+
+/* Hover: lift for static cards, plus 3D tilt + glare on category cards
+   (product cards have their own hover). */
+.category-card {
+  position: relative;
+  transform: perspective(900px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)) translateY(var(--lift, 0));
+  transition: transform 0.2s ease-out, box-shadow 0.3s ease, border-color 0.3s ease;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at var(--glare-x, 50%) var(--glare-y, 0%), rgba(255, 255, 255, 0.35), transparent 55%);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+  }
+}
+
+.offer-card,
+.testimonial {
+  transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+}
+
+@media (hover: hover) {
+  .category-card:hover {
+    --lift: -4px;
+
+    &::after {
+      opacity: 1;
+    }
+  }
+
+  .offer-card:hover,
+  .testimonial:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-md);
+  }
+}
+
+// Soft light on the dark offer: parked in the corner, follows the cursor on hover.
+.offer-card--dark {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: radial-gradient(circle 260px at var(--spot-x, 85%) var(--spot-y, 0%), rgba(255, 255, 255, 0.14), transparent 70%);
+    opacity: 0.7;
+    transition: opacity 0.3s ease;
+    pointer-events: none;
+  }
+
+  &:hover::before {
+    opacity: 1;
+  }
+}
+
+.section-link svg {
+  transition: transform var(--transition);
+}
+
+.section-link:hover svg {
+  transform: translateX(2px);
+}
+
+/* Scroll progress: pure CSS scroll-driven animation; hidden where unsupported. */
+.scroll-progress {
+  display: none;
+}
+
+@supports (animation-timeline: scroll()) {
+  .scroll-progress {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 2100; // above the sticky header (2000), below modals (3000)
+    display: block;
+    height: 3px;
+    background: linear-gradient(90deg, var(--color-primary), var(--color-primary-hover));
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    pointer-events: none;
+    animation: home-progress linear both;
+    animation-timeline: scroll(root);
+  }
+}
+
+/* Scroll-driven hero exit: copy drifts up and fades, photo recedes. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-copy {
+      animation: home-copy-out linear both;
+      animation-timeline: view();
+      animation-range: exit 0% exit 100%;
+    }
+
+    .hero-visual {
+      animation: home-visual-out linear both;
+      animation-timeline: view();
+      animation-range: exit 0% exit 100%;
+    }
+  }
+}
+
+/* Primary CTA: periodic light sweep. */
+.btn--shine {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    width: 40%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+    transform: translateX(-120%) skewX(-20deg);
+    animation: home-shine 4.5s ease-in-out 2s infinite;
+    pointer-events: none;
+  }
+}
+
+// Magnetic buttons move via `translate` (set inline by home-motion.js), so
+// the base button `transform` (pressed state) keeps working.
+[data-magnetic] {
+  transition: background-color var(--transition), border-color var(--transition),
+    color var(--transition), transform var(--transition), translate 0.4s $ease-out-expo;
+}
+
+/* Glowing border that follows the cursor (position set by home-motion.js). */
+[data-glow] {
+  position: relative;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    padding: 1px;
+    border-radius: inherit;
+    background: radial-gradient(260px circle at var(--glow-x, 50%) var(--glow-y, 50%), rgba(map.get($colors, "primary"), 0.75), transparent 70%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    pointer-events: none;
+  }
+
+  &:hover::before {
+    opacity: 1;
+  }
+}
+
+/* Size finder */
+.size-finder {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-7);
+  padding: var(--space-7);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background:
+    radial-gradient(circle at 85% 20%, rgba(map.get($colors, "primary"), 0.08), transparent 55%),
+    var(--color-surface);
+
+  h2 {
+    margin: 0 0 var(--space-5);
+  }
+
+  .eyebrow {
+    margin: 0 0 var(--space-2);
+  }
+}
+
+.size-finder__tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-1);
+  padding: var(--space-1);
+  margin-bottom: var(--space-5);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-alt);
+}
+
+.size-finder__tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 56px;
+  padding: var(--space-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-size: var(--text-small);
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: background-color 0.3s ease, color 0.3s ease, box-shadow 0.3s ease;
+
+  span {
+    font-size: var(--text-caption);
+    font-weight: 500;
+    color: var(--color-text-muted);
+  }
+
+  &:hover {
+    color: var(--color-text);
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+
+  &[aria-selected="true"] {
+    background: var(--color-surface);
+    color: var(--color-text);
+    box-shadow: var(--shadow-sm);
+
+    span {
+      color: var(--color-primary);
+    }
+  }
+}
+
+.size-finder__panel {
+  p {
+    margin: 0;
+  }
+}
+
+.size-finder__size {
+  @include text(h3);
+  margin-bottom: var(--space-2) !important;
+
+  strong {
+    color: var(--color-primary);
+  }
+}
+
+.size-finder__hint {
+  color: var(--color-text-secondary);
+}
+
+.size-finder__count {
+  min-height: 1.5em;
+  margin: var(--space-2) 0 var(--space-5) !important;
+  color: var(--color-text-muted);
+  font-size: var(--text-small);
+}
+
+.size-finder__visual {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: var(--space-6);
+  height: 320px;
+}
+
+.size-finder__ruler {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 100%;
+  margin: 0;
+  padding: 0 0 0 var(--space-3);
+  border-left: 2px dashed var(--color-border);
+  list-style: none;
+  color: var(--color-text-muted);
+  font-size: var(--text-caption);
+  font-weight: 700;
+
+  li {
+    transition: color 0.3s ease, transform 0.3s ease;
+  }
+
+  .is-active {
+    color: var(--color-primary);
+    transform: translateX(4px);
+  }
+}
+
+.size-finder__stage {
+  --case-scale: 0.58;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100%;
+  justify-content: flex-end;
+
+  &[data-active-size="M"] { --case-scale: 0.72; }
+  &[data-active-size="L"] { --case-scale: 0.86; }
+  &[data-active-size="XL"] { --case-scale: 1; }
+}
+
+.size-finder__case {
+  width: 190px;
+  height: auto;
+  transform: scale(var(--case-scale));
+  transform-origin: 50% 100%;
+  // Slight overshoot gives the resize a physical "spring".
+  transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  .case-handle {
+    fill: none;
+    stroke: var(--color-border-strong);
+    stroke-width: 6;
+  }
+
+  .case-body {
+    fill: var(--color-accent);
+  }
+
+  .case-ribs {
+    stroke: rgba(255, 255, 255, 0.12);
+    stroke-width: 6;
+    stroke-linecap: round;
+  }
+
+  .case-grip {
+    fill: var(--color-primary);
+  }
+
+  .case-wheel {
+    fill: var(--color-text-secondary);
+  }
+}
+
+.size-finder__shadow {
+  width: calc(170px * var(--case-scale));
+  height: 14px;
+  margin-top: -6px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(map.get($colors, "accent"), 0.22), transparent);
+  transition: width 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@include respond(tablet) {
+  .size-finder {
+    grid-template-columns: 1fr;
+    gap: var(--space-5);
+  }
+
+  .size-finder__visual {
+    order: -1;
+    height: 240px;
+  }
+
+  .size-finder__case {
+    width: 140px;
+  }
+}
+
+@include respond(mobile) {
+  .size-finder {
+    padding: var(--space-5);
+  }
+
+  .size-finder__tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Kinetic typography: rows slide in opposite directions as the band crosses
+   the viewport (scroll-driven); static where unsupported. */
+.kinetic {
+  overflow: hidden;
+  margin: var(--section-space) 0;
+  padding: var(--space-4) 0;
+  user-select: none;
+}
+
+.kinetic__row {
+  width: max-content;
+  margin: 0;
+  font-size: clamp(2.75rem, 1.5rem + 7vw, 8rem);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+  white-space: nowrap;
+
+  i {
+    display: inline-block;
+    margin: 0 0.25em;
+    font-size: 0.5em;
+    font-style: normal;
+    vertical-align: middle;
+    color: var(--color-primary);
+    -webkit-text-stroke: 0;
+  }
+}
+
+.kinetic__row--outline {
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--color-border-strong);
+}
+
+.kinetic__row--solid {
+  color: var(--color-text);
+  transform: translateX(-25%);
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .kinetic__row {
+      animation: home-kinetic-left linear both;
+      animation-timeline: view();
+      animation-range: cover;
+    }
+
+    .kinetic__row--solid {
+      animation-name: home-kinetic-right;
+    }
+  }
+}
+
+/* Stats */
+.home-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-5);
+  margin: 0 0 var(--space-6);
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+.home-stat {
+  display: flex;
+  flex-direction: column-reverse; // value above its label, label stays first in the DOM
+  gap: var(--space-1);
+  padding: var(--space-5);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-alt);
+
+  dt {
+    color: var(--color-text-secondary);
+    font-size: var(--text-small);
+    font-weight: 600;
+  }
+
+  dd {
+    margin: 0;
+    font-size: clamp(2rem, 1.5rem + 2vw, 3rem);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.home-stat__star {
+  margin-left: 0.1em;
+  font-size: 0.6em;
+  color: var(--color-warning);
+  vertical-align: 0.35em;
+}
+
+@include respond(mobile) {
+  .home-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
+  }
+
+  .home-stat {
+    padding: var(--space-4);
+  }
+}
+
+/* Back to top with scroll-progress ring */
+.back-to-top {
+  position: fixed;
+  right: var(--space-5);
+  bottom: var(--space-5);
+  z-index: 1500;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-md);
+  color: var(--color-text);
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(12px);
+  transition: opacity 0.3s ease, transform 0.3s ease, visibility 0.3s;
+
+  &.is-visible {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+  }
+
+  &:hover {
+    color: var(--color-primary);
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+
+  svg {
+    width: 48px;
+    height: 48px;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+
+.back-to-top__track {
+  stroke: var(--color-border);
+  stroke-width: 2;
+}
+
+.back-to-top__ring {
+  stroke: var(--color-primary);
+  stroke-width: 2.5;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  transform: rotate(-90deg);
+  transform-origin: 50% 50%;
+}
+
+.back-to-top__arrow {
+  stroke: currentColor;
+  stroke-width: 2;
+}
+
+@include respond(mobile) {
+  .back-to-top {
+    right: var(--space-4);
+    bottom: var(--space-4);
+    width: 48px;
+    height: 48px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-copy > *,
+  .hero-media,
+  .hero-media img,
+  .hero-word,
+  .hero-chip,
+  .hero-blob,
+  .hero-route__line,
+  .home-section :is(#{$grid-children}) > * {
+    animation: none !important;
+    opacity: 1 !important;
+  }
+
+  .hero-route__line {
+    opacity: 0.45 !important;
+  }
+
+  .hero-route__plane,
+  .scroll-progress,
+  .btn--shine::after {
+    display: none;
+  }
+
+  .hero-highlight {
+    animation: none;
+    background-size: 100% 0.3em;
+  }
+
+  .benefits-marquee__track {
+    width: auto;
+    animation: none;
+  }
+
+  .benefits-marquee__list {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-2) var(--space-6);
+    width: 100%;
+    padding: 0 var(--space-4);
+
+    &[aria-hidden="true"] {
+      display: none;
+    }
+  }
+
+  .category-card {
+    transform: none !important;
+  }
+
+  .offer-card:hover,
+  .testimonial:hover {
+    transform: none;
   }
 }

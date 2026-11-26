@@ -13,6 +13,7 @@
 </head>
 
 <body>
+  <div class="scroll-progress" aria-hidden="true"></div>
   <header class="topbar">
     <div class="topbar-inner">
       <button type="button" class="hamburger" id="hamburger" aria-label="Menu" aria-expanded="false" aria-controls="mainNav">
@@ -71,19 +72,61 @@
 
   <main>
     <section class="hero" aria-labelledby="heroTitle">
+      <div class="hero-scene" aria-hidden="true">
+        <span class="hero-blob hero-blob--one"></span>
+        <span class="hero-blob hero-blob--two"></span>
+        <svg class="hero-route" viewBox="0 0 1200 500" preserveAspectRatio="xMidYMid slice" focusable="false">
+          <path id="heroRoutePath" class="hero-route__line" d="M-40 430 C 220 380, 330 210, 560 250 S 900 120, 1240 60"/>
+          <g class="hero-route__plane">
+            <path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z" transform="rotate(90) scale(1.4) translate(-11.5 -12)"/>
+            <animateMotion dur="14s" repeatCount="indefinite" rotate="auto">
+              <mpath href="#heroRoutePath" xlink:href="#heroRoutePath"/>
+            </animateMotion>
+          </g>
+        </svg>
+      </div>
       <div class="container hero-grid">
         <div class="hero-copy">
           <p class="eyebrow">Travel in style</p>
-          <h1 id="heroTitle">Smart Styles for Every Destination</h1>
+          <h1 id="heroTitle">Smart Styles for <span class="hero-highlight">Every Destination</span></h1>
           <p class="lead">Lightweight suitcases, carry-ons and luggage sets for frequent travelers.</p>
           <div class="hero-actions">
-            <a class="btn" href="src/html/catalog.html">Shop all luggage</a>
-            <a class="btn btn--secondary" href="src/html/catalog.html?sale=true">Shop sale</a>
+            <a class="btn btn--shine" href="src/html/catalog.html" data-magnetic>Shop all luggage</a>
+            <a class="btn btn--secondary" href="src/html/catalog.html?sale=true" data-magnetic>Shop sale</a>
           </div>
         </div>
-        <div class="hero-media">
-          <img src="src/assets/images/promo-background.png" alt="Three Best Shop hard-shell suitcases in different sizes" width="646" height="566" fetchpriority="high">
+        <div class="hero-visual">
+          <div class="hero-media">
+            <img src="src/assets/images/promo-background.png" alt="Three Best Shop hard-shell suitcases in different sizes" width="646" height="566" fetchpriority="high">
+          </div>
+          <p class="hero-chip hero-chip--top">
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg>
+            Free shipping over $150
+          </p>
+          <p class="hero-chip hero-chip--bottom">
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg>
+            Lifetime shell warranty
+          </p>
         </div>
+      </div>
+    </section>
+
+    <section class="benefits-marquee" aria-label="Why shop with us">
+      <div class="benefits-marquee__track">
+        <ul class="benefits-marquee__list">
+          <li>Free worldwide shipping over $150</li>
+          <li>30-day easy returns</li>
+          <li>Lifetime warranty on every shell</li>
+          <li>Secure checkout</li>
+          <li>Ships in 2–5 business days</li>
+        </ul>
+        <ul class="benefits-marquee__list" aria-hidden="true">
+          <li>Free worldwide shipping over $150</li>
+          <li>30-day easy returns</li>
+          <li>Lifetime warranty on every shell</li>
+          <li>Secure checkout</li>
+          <li>Ships in 2–5 business days</li>
+        </ul>
       </div>
     </section>
 
@@ -126,6 +169,48 @@
       </div>
     </section>
 
+    <section class="home-section" aria-labelledby="sizeFinderTitle">
+      <div class="container">
+        <div class="size-finder" data-glow>
+          <div class="size-finder__copy">
+            <p class="eyebrow">Size finder</p>
+            <h2 id="sizeFinderTitle">Which size fits your trip?</h2>
+            <div class="size-finder__tabs" role="tablist" aria-label="Trip length">
+              <button type="button" class="size-finder__tab" role="tab" id="sizeTabS" aria-selected="true" aria-controls="sizeFinderPanel" data-size="S" data-hint="Compact and light — ideal for short city breaks.">Weekend<span>1–3 days</span></button>
+              <button type="button" class="size-finder__tab" role="tab" id="sizeTabM" aria-selected="false" aria-controls="sizeFinderPanel" tabindex="-1" data-size="M" data-hint="Room for a full week's wardrobe without the bulk.">One week<span>4–7 days</span></button>
+              <button type="button" class="size-finder__tab" role="tab" id="sizeTabL" aria-selected="false" aria-controls="sizeFinderPanel" tabindex="-1" data-size="L" data-hint="Extra space for longer holidays — and souvenirs.">Two weeks<span>8–14 days</span></button>
+              <button type="button" class="size-finder__tab" role="tab" id="sizeTabXL" aria-selected="false" aria-controls="sizeFinderPanel" tabindex="-1" data-size="XL" data-hint="Maximum capacity for long trips and family packing.">Long haul<span>15+ days</span></button>
+            </div>
+            <div class="size-finder__panel" id="sizeFinderPanel" role="tabpanel" aria-labelledby="sizeTabS">
+              <p class="size-finder__size">Size <strong data-size-label>S</strong></p>
+              <p class="size-finder__hint" data-size-hint>Compact and light — ideal for short city breaks.</p>
+              <p class="size-finder__count" data-size-count></p>
+              <a class="btn" href="src/html/catalog.html?size=S" data-size-link data-magnetic>Shop size <span data-size-label>S</span></a>
+            </div>
+          </div>
+          <div class="size-finder__visual" aria-hidden="true">
+            <ol class="size-finder__ruler">
+              <li data-ruler="XL">XL</li>
+              <li data-ruler="L">L</li>
+              <li data-ruler="M">M</li>
+              <li data-ruler="S" class="is-active">S</li>
+            </ol>
+            <div class="size-finder__stage" data-active-size="S">
+              <svg class="size-finder__case" viewBox="0 0 160 260" focusable="false">
+                <rect class="case-handle" x="62" y="0" width="36" height="64" rx="6"/>
+                <rect class="case-body" x="14" y="44" width="132" height="190" rx="18"/>
+                <path class="case-ribs" d="M48 64v150M80 64v150M112 64v150"/>
+                <rect class="case-grip" x="66" y="44" width="28" height="8" rx="4"/>
+                <circle class="case-wheel" cx="36" cy="244" r="11"/>
+                <circle class="case-wheel" cx="124" cy="244" r="11"/>
+              </svg>
+              <span class="size-finder__shadow"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section class="home-section" aria-labelledby="popularTitle">
       <div class="container">
         <div class="section-head">
@@ -139,19 +224,24 @@
 
     <section class="home-section" aria-label="Current offers">
       <div class="container offers-grid">
-        <div class="offer-card offer-card--dark">
-          <h2 class="offer-card__title">25% Discount</h2>
+        <div class="offer-card offer-card--dark" data-spotlight>
+          <h2 class="offer-card__title"><span data-count-to="25">25</span>% Discount</h2>
           <p>Save on selected suitcases and luggage sets this month. Limited stock available.</p>
-          <a class="btn" href="src/html/catalog.html?sale=true">Get Discount</a>
+          <a class="btn" href="src/html/catalog.html?sale=true" data-magnetic>Get Discount</a>
         </div>
         <div class="offer-card">
           <p class="offer-card__eyebrow">Offer Of The Month</p>
-          <p class="offer-card__title"><span class="offer-card__percent">50%</span> Off selected luggage sets while stock lasts.</p>
+          <p class="offer-card__title"><span class="offer-card__percent"><span data-count-to="50">50</span>%</span> Off selected luggage sets while stock lasts.</p>
           <p>Grab a matching luggage set before your next big trip.</p>
-          <a class="btn btn--secondary" href="src/html/catalog.html?category=luggage-sets">Get Offer Today</a>
+          <a class="btn btn--secondary" href="src/html/catalog.html?category=luggage-sets" data-magnetic>Get Offer Today</a>
         </div>
       </div>
     </section>
+
+    <div class="kinetic" aria-hidden="true">
+      <p class="kinetic__row kinetic__row--outline">Pack light <i>✦</i> Go far <i>✦</i> Pack light <i>✦</i> Go far <i>✦</i> Pack light <i>✦</i> Go far <i>✦</i></p>
+      <p class="kinetic__row kinetic__row--solid">Carry-ons <i>✦</i> Suitcases <i>✦</i> Luggage sets <i>✦</i> Kids' luggage <i>✦</i> Carry-ons <i>✦</i> Suitcases <i>✦</i></p>
+    </div>
 
     <section class="home-section" aria-labelledby="arrivalsTitle">
       <div class="container">
@@ -169,16 +259,22 @@
         <div class="section-head">
           <h2 id="testimonialsTitle">What travelers say</h2>
         </div>
+        <dl class="home-stats" id="homeStats" hidden>
+          <div class="home-stat"><dt>Luggage models</dt><dd data-stat="models"></dd></div>
+          <div class="home-stat"><dt>Categories</dt><dd data-stat="categories"></dd></div>
+          <div class="home-stat"><dt>Average rating</dt><dd><span data-stat="rating"></span><span class="home-stat__star" aria-hidden="true">★</span></dd></div>
+          <div class="home-stat"><dt>Models on sale</dt><dd data-stat="sale"></dd></div>
+        </dl>
         <div class="testimonials">
-          <figure class="testimonial">
+          <figure class="testimonial" data-glow>
             <blockquote>"My carry-on has been through a dozen flights and still looks brand new. Wheels are butter-smooth."</blockquote>
             <figcaption><img src="src/assets/images/person-1.png" alt="" width="40" height="40" loading="lazy"> Ethan Wade, New York</figcaption>
           </figure>
-          <figure class="testimonial">
+          <figure class="testimonial" data-glow>
             <blockquote>"The luggage set matched perfectly and made packing for our family trip so much easier."</blockquote>
             <figcaption><img src="src/assets/images/person-2.png" alt="" width="40" height="40" loading="lazy"> Jane Mayer, California</figcaption>
           </figure>
-          <figure class="testimonial">
+          <figure class="testimonial" data-glow>
             <blockquote>"Lightweight but sturdy — exactly what I needed for weekly business trips."</blockquote>
             <figcaption><img src="src/assets/images/person-3.png" alt="" width="40" height="40" loading="lazy"> Erica Blank, Miami</figcaption>
           </figure>
@@ -270,14 +366,26 @@
     </div>
   </footer>
 
+  <button type="button" class="back-to-top" id="backToTop" aria-label="Back to top">
+    <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+      <circle class="back-to-top__track" cx="24" cy="24" r="22"/>
+      <circle class="back-to-top__ring" cx="24" cy="24" r="22" pathLength="100"/>
+      <path class="back-to-top__arrow" d="M24 31V17m-6 6 6-6 6 6"/>
+    </svg>
+  </button>
+
   <script src="src/js/utils/paths.js" defer></script>
   <script src="src/js/utils/storage.js" defer></script>
   <script src="src/js/utils/products.js" defer></script>
   <script src="src/js/utils/render-card.js" defer></script>
   <script src="src/js/utils/toast.js" defer></script>
   <script src="src/js/utils/modal.js" defer></script>
+  <script src="src/js/utils/orders.js" defer></script>
+  <script src="src/js/utils/customer.js" defer></script>
+  <script src="src/js/utils/account-menu.js" defer></script>
   <script src="src/js/main.js" defer></script>
   <script src="src/js/home.js" defer></script>
+  <script src="src/js/home-motion.js" defer></script>
 </body>
 
 </html>

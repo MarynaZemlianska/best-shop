@@ -67,3 +67,11 @@ button {
     transform: none !important;
   }
 }
+
+// Cross-document crossfade between same-origin pages (progressive: browsers
+// without View Transitions support navigate as usual).
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}

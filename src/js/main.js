@@ -62,7 +62,8 @@
   }
 
   function setupScrollReveal() {
-    var sections = document.querySelectorAll('main > section, main > .container, main > p');
+    // The hero is above the fold and has its own entrance animation (_home.scss).
+    var sections = document.querySelectorAll('main > section:not(.hero), main > .container, main > p');
     if (!sections.length) return;
 
     if (!('IntersectionObserver' in window)) {
